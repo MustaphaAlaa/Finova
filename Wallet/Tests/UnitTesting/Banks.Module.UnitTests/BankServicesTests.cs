@@ -51,7 +51,7 @@ public class BankServicesTests
             .Callback<InboundWebhookMessage, CancellationToken>((message, _) => saved = message)
             .ReturnsAsync((InboundWebhookMessage message, CancellationToken _) => message);
 
-        await _sut.WriteToOutboxAsync(request, cancellation.Token);
+        await _sut.WriteToInboxAsync(request, cancellation.Token);
 
         saved.Should().NotBeNull();
         saved!.WebhookDeliveryId.Should().Be(request.WebhookDeliveryId);
@@ -77,7 +77,7 @@ public class BankServicesTests
         _validator.Setup(x => x.ValidateNewDeliveryAsync(request, It.IsAny<CancellationToken>()))
             .ThrowsAsync(expected);
 
-        var act = () => _sut.WriteToOutboxAsync(request, CancellationToken.None);
+        var act = () => _sut.WriteToInboxAsync(request, CancellationToken.None);
 
         (await act.Should().ThrowAsync<System.ComponentModel.DataAnnotations.ValidationException>())
             .Which.Should().BeSameAs(expected);

@@ -11,7 +11,7 @@ public class TransactionParserTests
     [Fact]
     public void AcmeParser_WithValidTransaction_ReturnsRoundedAmountReferenceAndUtcDate()
     {
-        var result = _acme.Parse("12.345//invoice-42//202610311425");
+        var result = _acme.Parse("12,345//invoice-42//202610311425");
 
         result.Amount.Should().Be(12.34m);
         result.Reference.Should().Be("invoice-42");

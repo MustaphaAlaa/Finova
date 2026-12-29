@@ -7,3 +7,5 @@ init.sql
 Wallet/build.log
 **.code-workspace
 BankSimulator/
+Finova-review.md
+.DS_Store
