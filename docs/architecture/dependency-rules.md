@@ -43,7 +43,7 @@ graph TD
    - Coordinates business workflows, validation, and transformations (e.g., [TransactionServices.cs](/Wallet/Modules/Transactions.Module/Application/Services/TransactionServices.cs)).
    - Defines interfaces for persistence without knowing how they are implemented.
 4. **Infrastructure Depends on Application**:
-   - Implements repositories, sets up EF Core mapping configurations, executes raw Npgsql SQL queries, and manages migrations (e.g., [BankOutboxWriter.cs](/Wallet/Modules/Banks.Module/Infrastructure/Outbox/BankOutboxWriter.cs)).
+   - Implements repositories, sets up EF Core mapping configurations, executes raw Npgsql SQL queries, and manages migrations (e.g., [BankInboxWriter.cs](/Wallet/Modules/Banks.Module/Infrastructure/Inbox/BankInboxWriter.cs)).
 5. **Presentation Depends on Application and Infrastructure**:
    - Bridges HTTP web requests to application use cases (e.g., [BankController.cs](/Wallet/Modules/Banks.Module/Presentation/Controllers/BankController.cs)).
 
@@ -59,7 +59,7 @@ Modules operate as self-contained domain boundaries. The matrix below defines th
 | **Transactions.Module** | **Contracts Only** | Internal | **FORBIDDEN** | **Allowed** |
 | **Identity.Module** | **FORBIDDEN** | **FORBIDDEN** | Internal | **Allowed** |
 | **Finova.API (Host)** | **Allowed** | **Allowed** | **Allowed** | **Allowed** |
-| **OutboxWorker (Host)**| **Allowed** | **Allowed** | **FORBIDDEN** | **Allowed** |
+| **Workers (Host)**| **Allowed** | **Allowed** | **FORBIDDEN** | **Allowed** |
 
 ### 3.1 Allowed Cross-Module Reference Example
 [Transactions.Application.csproj](/Wallet/Modules/Transactions.Module/Application/Transactions.Application.csproj) contains:
@@ -83,7 +83,7 @@ Modules operate as self-contained domain boundaries. The matrix below defines th
 
 ## 4. Host Assemblies as Composition Roots
 
-The two executable hosts ([Finova.API](/Wallet/Host/Finova.API) and [Finova.Workers/OutboxWorker](/Wallet/Host/Finova.Workers/OutboxWorker)) act as **Composition Roots**.
+The two executable hosts ([Finova.API](/Wallet/Host/Finova.API) and [Finova.Workers/Workers](/Wallet/Host/Finova.Workers/Workers)) act as **Composition Roots**.
 
 - **Dependency Registration**: The host references the Presentation, Application, and Infrastructure projects of each module to register dependencies with the ASP.NET Core / Microsoft Extensions DI container via extension methods (e.g., `AddBanksInfrastructure`, `AddTransactionsInfrastructure`).
 - **No Domain Logic in Hosts**: Host projects contain no domain logic, no controllers, and no entity mappings. Their responsibility is strictly configuration, pipeline assembly, and runtime bootstrapping.
@@ -126,7 +126,7 @@ graph TD
 Circular references between projects cause .NET compiler errors (`MSB4006: There is a circular dependency in the target dependency graph`). Finova prevents circular dependencies structurally:
 
 1. **Unidirectional Contracts Hierarchy**: Contracts projects contain only definitions and have zero project references to other modules.
-2. **Asynchronous Messaging for Reverse Communication**: When `Transactions.Module` completes processing of a message, it does not call back into `Banks.Module` directly; instead, it utilizes a callback delegate (`Func<InboundWebhookMessage, InboundTransactionWebhookOutboxMessageStatus, CancellationToken, Task<int>> UpdateMessageStatusDlg`) or publishes domain events.
+2. **Asynchronous Messaging for Reverse Communication**: When `Transactions.Module` completes processing of a message, it does not call back into `Banks.Module` directly; instead, it utilizes a callback delegate (`Func<InboundWebhookMessage, InboundTransactionWebhookInboxMessageStatus, CancellationToken, Task<int>> UpdateMessageStatusDlg`) or publishes domain events.
 3. **Automated CI Validation**: The [finova-wallet-ci.yml](file:///Users/mostafa/IamBack/dotnet-csharp/Finova/.github/workflows/finova-wallet-ci.yml) workflow restores and builds the solution on every pull request, immediately detecting any accidental circular or illegal references.
 
 ---

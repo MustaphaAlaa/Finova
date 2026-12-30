@@ -34,7 +34,7 @@ In Finova:
 - **Logical Boundaries are Absolute**: Each business domain ([Banks.Module](/Wallet/Modules/Banks.Module), [Transactions.Module](/Wallet/Modules/Transactions.Module), [Identity.Module](/Wallet/Modules/Identity.Module)) is encapsulated in its own directory structure and set of C# projects (`Contracts`, `Domain`, `Application`, `Infrastructure`, `Presentation`).
 - **Physical Deployment is Consolidated**: The modules are packaged into two executable host assemblies:
   1. [Finova.API](/Wallet/Host/Finova.API): The HTTP presentation host.
-  2. [Finova.Workers/OutboxWorker](/Wallet/Host/Finova.Workers/OutboxWorker): The background asynchronous processing host.
+  2. [Finova.Workers/Workers](/Wallet/Host/Finova.Workers/Workers): The background asynchronous processing host.
 
 > [!IMPORTANT]
 > **Not Independently Deployable Services**: The individual modules are **not** deployed as separate containers or serverless functions. They compile into class libraries that are referenced by the runtime hosts. This deliberate trade-off eliminates network hops during internal processing while preserving clean organizational boundaries.
@@ -70,13 +70,13 @@ To prevent coupling and spaghetti dependencies:
 graph TD
     subgraph "Host Layer (Composition Roots)"
         APIHost["Finova.API<br/>(Wires DI, Middleware, Controllers)"]
-        WorkerHost["Finova.Workers (OutboxWorker)<br/>(Wires Background Services, Consumers)"]
+        WorkerHost["Finova.Workers (Workers)<br/>(Wires Background Services, Consumers)"]
     end
 
     subgraph "Banks Module Boundary"
-        BanksContracts["Banks.Contracts<br/>(InboundWebhookMessage, IBankOutboxWriter)"]
+        BanksContracts["Banks.Contracts<br/>(InboundWebhookMessage, IBankInboxWriter)"]
         BanksApp["Banks.Application<br/>(BankServices, WebhookFilters)"]
-        BanksInfra["Banks.Infrastructure<br/>(BanksDbContext, BankOutboxWriter)"]
+        BanksInfra["Banks.Infrastructure<br/>(BanksDbContext, BankInboxWriter)"]
         BanksPres["Banks.Presentation<br/>(BankController, TransferController)"]
         BanksDomain["Banks.Domain<br/>(Bank, BankAccount, Currency)"]
     end
@@ -130,7 +130,7 @@ graph TD
 
 1. **Independent Evolution**: Teams can alter transaction parsing strategies or rewrite staging logic in `Transactions.Module` without touching or risking regressions in `Banks.Module` webhook authorization.
 2. **Simplified Developer Workflow**: Developers run the entire platform with one `docker compose up -d` command and two `dotnet run` commands. There is no need for local Kubernetes clusters, service meshes, or distributed debugging proxies.
-3. **Isolated Testability**: Each module maintains isolated unit test projects ([Banks.Module.UnitTests](/Wallet/Tests/UnitTesting/Banks.Module.UnitTests), [Transactions.Module.UnitTests](/Wallet/Tests/UnitTesting/Transactions.Module.UnitTests), [OutboxWorker.UnitTests](/Wallet/Tests/UnitTesting/OutboxWorker.UnitTests)) that mock contracts rather than requiring live databases or network listeners.
+3. **Isolated Testability**: Each module maintains isolated unit test projects ([Banks.Module.UnitTests](/Wallet/Tests/UnitTesting/Banks.Module.UnitTests), [Transactions.Module.UnitTests](/Wallet/Tests/UnitTesting/Transactions.Module.UnitTests), [Workers.UnitTests](/Wallet/Tests/UnitTesting/Workers.UnitTests)) that mock contracts rather than requiring live databases or network listeners.
 4. **Clean Migration Path**: If transaction volume grows to a scale requiring independent horizontal scaling of the transaction processing engine onto dedicated GPU/high-memory worker clusters, `Transactions.Module` is already architecturally isolated and ready for extraction into an independent service.
 
 ---

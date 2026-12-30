@@ -4,11 +4,11 @@
 
 In high-volume banking systems, background processing is not merely a mechanism for running deferred tasks; it is the core engine that shields web clients from I/O bottlenecks and enforces system reliability.
 
-The Finova background processing host ([Finova.Workers/OutboxWorker](/Wallet/Host/Finova.Workers/OutboxWorker)) runs as a separate standalone .NET 10 host process. It is composed of three coordinated subsystems:
+The Finova background processing host ([Finova.Workers/Workers](/Wallet/Host/Finova.Workers/Workers)) runs as a separate standalone .NET 10 host process. It is composed of three coordinated subsystems:
 
-1. **The Outbox Publisher ([MessagePublisher](/Wallet/Host/Finova.Workers/OutboxWorker/Workers/MessagePublisher.cs))**: Periodically claims pending messages from PostgreSQL and publishes them to RabbitMQ.
-2. **The Inbound Message Channel Pipeline ([InboundWebhookMessageChannel](/Wallet/Host/Finova.Workers/OutboxWorker/Workers/InboundWebhookMessageChannel.cs))**: A bounded in-memory producer-consumer channel fed by MassTransit and consumed by 8 parallel readers.
-3. **The Stage Flusher ([BankTransactionStageFlusherWorker](/Wallet/Host/Finova.Workers/OutboxWorker/Workers/BankTransactionStageFlusherWorker.cs))**: A high-speed drain worker that batch-inserts staged transactions into the final permanent ledger.
+1. **The Outbox Publisher ([MessagePublisher](/Wallet/Host/Finova.Workers/Workers/Workers/MessagePublisher.cs))**: Periodically claims pending messages from PostgreSQL and publishes them to RabbitMQ.
+2. **The Inbound Message Channel Pipeline ([InboundWebhookMessageChannel](/Wallet/Host/Finova.Workers/Workers/Workers/InboundWebhookMessageChannel.cs))**: A bounded in-memory producer-consumer channel fed by MassTransit and consumed by 8 parallel readers.
+3. **The Stage Flusher ([BankTransactionStageFlusherWorker](/Wallet/Host/Finova.Workers/Workers/Workers/BankTransactionStageFlusherWorker.cs))**: A high-speed drain worker that batch-inserts staged transactions into the final permanent ledger.
 
 ---
 
@@ -63,10 +63,10 @@ sequenceDiagram
 ## 3. Worker Implementations and Responsibilities
 
 ### 3.1 MessagePublisher
-- **File**: [MessagePublisher.cs](/Wallet/Host/Finova.Workers/OutboxWorker/Workers/MessagePublisher.cs)
+- **File**: [MessagePublisher.cs](/Wallet/Host/Finova.Workers/Workers/Workers/MessagePublisher.cs)
 - **Lifecycle**: Hosted service inheriting from `BackgroundService`.
 - **Execution Loop**: Runs on a `PeriodicTimer(TimeSpan.FromSeconds(3))`.
-- **Claim Logic**: Calls `outboxWriter.ClaimBatchAsync()`. If no rows are available, enters an idle delay (`_opt.IdleDelay = 1 second`).
+- **Claim Logic**: Calls `inboxWriter.ClaimBatchAsync()`. If no rows are available, enters an idle delay (`_opt.IdleDelay = 1 second`).
 - **Bounded Concurrency**:
   ```csharp
   await Parallel.ForEachAsync(
@@ -88,15 +88,15 @@ sequenceDiagram
 ---
 
 ### 3.2 InboundWebhookMessagesConsumer
-- **File**: [InboundWebhookMessagesConsumer.cs](/Wallet/Host/Finova.Workers/OutboxWorker/Workers/InboundWebhookMessagesConsumer.cs)
+- **File**: [InboundWebhookMessagesConsumer.cs](/Wallet/Host/Finova.Workers/Workers/Workers/InboundWebhookMessagesConsumer.cs)
 - **Framework**: MassTransit `IConsumer<InboundWebhookMessage>`.
-- **Concurrency Limit**: Configured in [Program.cs](/Wallet/Host/Finova.Workers/OutboxWorker/Program.cs#L38) with `ConcurrentMessageLimit = 8`.
+- **Concurrency Limit**: Configured in [Program.cs](/Wallet/Host/Finova.Workers/Workers/Program.cs#L38) with `ConcurrentMessageLimit = 8`.
 - **Handoff**: Directly enqueues the message into `InboundWebhookMessageChannel` and awaits the returned `TaskCompletionSource`. This ensures MassTransit does **not acknowledge (ACK)** the message to RabbitMQ until the channel readers have completely validated and staged the transactions.
 
 ---
 
 ### 3.3 InboundWebhookMessageChannel
-- **File**: [InboundWebhookMessageChannel.cs](/Wallet/Host/Finova.Workers/OutboxWorker/Workers/InboundWebhookMessageChannel.cs)
+- **File**: [InboundWebhookMessageChannel.cs](/Wallet/Host/Finova.Workers/Workers/Workers/InboundWebhookMessageChannel.cs)
 - **Architecture**: In-memory producer-consumer queue using `System.Threading.Channels.Channel`.
 - **Channel Specifications**:
   - Capacity: **1,500 work items** (`BoundedChannelFullMode.Wait`).
@@ -114,7 +114,7 @@ sequenceDiagram
 ---
 
 ### 3.4 BankTransactionStageFlusherWorker
-- **File**: [BankTransactionStageFlusherWorker.cs](/Wallet/Host/Finova.Workers/OutboxWorker/Workers/BankTransactionStageFlusherWorker.cs)
+- **File**: [BankTransactionStageFlusherWorker.cs](/Wallet/Host/Finova.Workers/Workers/Workers/BankTransactionStageFlusherWorker.cs)
 - **Batch Size**: **32,000 transactions per batch**.
 - **Drain Loop**:
   ```csharp
@@ -152,7 +152,7 @@ Background workers are registered as long-running Singletons. However, database 
 
 ## 5. Failure Handling and Recovery
 
-1. **Stale Processing Recovery**: If a worker node crashes mid-processing, claimed outbox messages remain locked. [BankOutboxWriter.RequeueStaleProcessingMessagesAsync](Wallet/Modules/Banks.Module/Infrastructure/Outbox/BankOutboxWriter.cs#L63) finds messages with `Status = Processing` and `LockedAtUtc < now() - 5 minutes` and resets them to `Pending`.
+1. **Stale Processing Recovery**: If a worker node crashes mid-processing, claimed outbox messages remain locked. [BankInboxWriter.RequeueStaleProcessingMessagesAsync](Wallet/Modules/Banks.Module/Infrastructure/Inbox/BankInboxWriter.cs#L63) finds messages with `Status = Processing` and `LockedAtUtc < now() - 5 minutes` and resets them to `Pending`.
 2. **RabbitMQ Retry Policies**: MassTransit handles transient consumer failures according to retry policies. Unrecoverable messages fail and the worker records an audit record in `MessageProcessingRecords` with status `Failed`.
 3. **Invalid Transaction Isolation**: If a single transaction within a 1,000-transaction webhook is invalid (e.g., negative amount, bad date), the valid 999 transactions are still parsed and staged. The rejected transaction is written to `TransacitonProcessingRecords` with the exact validation error message.
 
@@ -160,7 +160,7 @@ Background workers are registered as long-running Singletons. However, database 
 
 ## 6. Related Documentation
 
-- [Outbox Processing Workflow](/docs/workflows/outbox-processing.md)
+- [Outbox Processing Workflow](/docs/workflows/inbox-processing.md)
 - [Transaction Processing Workflow](/docs/workflows/transaction-processing.md)
 - [RabbitMQ Infrastructure Guide](/docs/infrastructure/rabbitmq.md)
 - [ADR-0002: Outbox Pattern](/docs/decisions/0002-outbox-pattern.md)

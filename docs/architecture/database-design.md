@@ -286,5 +286,5 @@ which sequentially applies pending migrations across `BanksDbContext`, `Identity
 
 - [PostgreSQL Infrastructure Guide](/docs/infrastructure/postgresql.md)
 - [Database Migrations Guide](/docs/infrastructure/database-migrations.md)
-- [Outbox Processing Workflow](/docs/workflows/outbox-processing.md)
+- [Outbox Processing Workflow](/docs/workflows/inbox-processing.md)
 - [Transaction Staging & Bulk Copy ADR](/docs/decisions/0007-transaction-staging-and-bulk-copy.md)

@@ -6,8 +6,8 @@ Finova is composed of three core business modules and one shared cross-cutting u
 
 | Module | Core Responsibility | Physical Schema | Key Host Consumers |
 | :--- | :--- | :--- | :--- |
-| **[Banks.Module](/Wallet/Modules/Banks.Module)** | Bank relationships, webhook authentication, delivery validation, outbox persistence, fund transfer XML generation | `banks` | `Finova.API`, `OutboxWorker` |
-| **[Transactions.Module](/Wallet/Modules/Transactions.Module)** | Transaction validation, bank-specific string parsing, high-speed binary staging, batch persistence, duplicate rejection | `transactions` | `Finova.API`, `OutboxWorker` |
+| **[Banks.Module](/Wallet/Modules/Banks.Module)** | Bank relationships, webhook authentication, delivery validation, outbox persistence, fund transfer XML generation | `banks` | `Finova.API`, `Workers` |
+| **[Transactions.Module](/Wallet/Modules/Transactions.Module)** | Transaction validation, bank-specific string parsing, high-speed binary staging, batch persistence, duplicate rejection | `transactions` | `Finova.API`, `Workers` |
 | **[Identity.Module](/Wallet/Modules/Identity.Module)** | Wallet user identity, security, authentication tokens, user-to-account relationships | `identity` | `Finova.API` |
 | **[Shared](/Wallet/Shared)** | Cross-cutting exception handlers, base repositories, HTTP request routing utilities | Shared Library | All modules |
 
@@ -26,14 +26,14 @@ The `Banks.Module` manages all interactions and contractual relationships with e
 
 | Layer | Project | Key Classes & Interfaces | Responsibilities |
 | :--- | :--- | :--- | :--- |
-| **Contracts** | [Banks.Contracts.csproj](/Wallet/Modules/Banks.Module/Contracts/Banks.Contracts.csproj) | [InboundWebhookMessage](/Wallet/Modules/Banks.Module/Contracts/Entities/InboundWebhookMessage.cs)<br/>[IBankOutboxWriter](/Wallet/Modules/Banks.Module/Contracts/Interfaces/IBankOutboxWriter.cs)<br/>[ContractedBanks](/Wallet/Modules/Banks.Module/Contracts/Enums/ContractedBanks.cs)<br/>[InboundTransactionWebhookOutboxMessageStatus](/Wallet/Modules/Banks.Module/Contracts/Enums/WebhookOutboxMessage.cs) | Data contracts, outbox entities, and enums exposed to other modules and background workers. |
+| **Contracts** | [Banks.Contracts.csproj](/Wallet/Modules/Banks.Module/Contracts/Banks.Contracts.csproj) | [InboundWebhookMessage](/Wallet/Modules/Banks.Module/Contracts/Entities/InboundWebhookMessage.cs)<br/>[IBankInboxWriter](/Wallet/Modules/Banks.Module/Contracts/Interfaces/IBankInboxWriter.cs)<br/>[ContractedBanks](/Wallet/Modules/Banks.Module/Contracts/Enums/ContractedBanks.cs)<br/>[InboundTransactionWebhookInboxMessageStatus](/Wallet/Modules/Banks.Module/Contracts/Enums/WebhookInboxMessage.cs) | Data contracts, outbox entities, and enums exposed to other modules and background workers. |
 | **Domain** | [Banks.Domain.csproj](/Wallet/Modules/Banks.Module/Domain/Banks.Domain.csproj) | [Bank](/Wallet/Modules/Banks.Module/Domain/Entities/Bank.cs)<br/>[BankAccount](/Wallet/Modules/Banks.Module/Domain/Entities/BankAccount.cs)<br/>[BankAccountBalance](/Wallet/Modules/Banks.Module/Domain/Entities/BankAccountBalance.cs)<br/>[Currency](/Wallet/Modules/Banks.Module/Domain/Entities/Currency.cs) | Core domain entities modeling bank contracts, accounts, and balance ledgers. |
 | **Application** | [Banks.Application.csproj](/Wallet/Modules/Banks.Module/Application/Banks.Application.csproj) | [BankServices](/Wallet/Modules/Banks.Module/Application/Services/BankServices.cs)<br/>[SendMoneyService](/Wallet/Modules/Banks.Module/Application/Services/SendMoneyService.cs)<br/>[BankWebhookAuthorizationService](/Wallet/Modules/Banks.Module/Application/Services/WebhookFilter/BankWebhookAuthorizationService.cs)<br/>[WebhookRequestAuthenticator](/Wallet/Modules/Banks.Module/Application/Services/WebhookFilter/WebhookRequestAuthenticator.cs)<br/>[WebhookDeliveryValidator](/Wallet/Modules/Banks.Module/Application/Services/WebhookFilter/WebhookDeliveryValidator.cs) | Business logic for webhook authorization, payload size calculation, and transfer XML creation. |
-| **Infrastructure** | [Banks.Infrastructure.csproj](/Wallet/Modules/Banks.Module/Infrastructure/Banks.Infrastructure.csproj) | [BanksDbContext](/Wallet/Modules/Banks.Module/Infrastructure/BanksDbContext.cs)<br/>[BankOutboxWriter](/Wallet/Modules/Banks.Module/Infrastructure/Outbox/BankOutboxWriter.cs)<br/>[BankRepository](/Wallet/Modules/Banks.Module/Infrastructure/Repositories/BankRepository.cs)<br/>[BankAccountTransferRepository](/Wallet/Modules/Banks.Module/Infrastructure/Repositories/BankAccountTransferRepository.cs) | Persistence in the `banks` schema, payload-size-aware SQL queries, and EF migrations. |
+| **Infrastructure** | [Banks.Infrastructure.csproj](/Wallet/Modules/Banks.Module/Infrastructure/Banks.Infrastructure.csproj) | [BanksDbContext](/Wallet/Modules/Banks.Module/Infrastructure/BanksDbContext.cs)<br/>[BankInboxWriter](/Wallet/Modules/Banks.Module/Infrastructure/Inbox/BankInboxWriter.cs)<br/>[BankRepository](/Wallet/Modules/Banks.Module/Infrastructure/Repositories/BankRepository.cs)<br/>[BankAccountTransferRepository](/Wallet/Modules/Banks.Module/Infrastructure/Repositories/BankAccountTransferRepository.cs) | Persistence in the `banks` schema, payload-size-aware SQL queries, and EF migrations. |
 | **Presentation** | [Banks.Presentation.csproj](/Wallet/Modules/Banks.Module/Presentation/Banks.Presentation.csproj) | [BankController](/Wallet/Modules/Banks.Module/Presentation/Controllers/BankController.cs)<br/>[TransferController](/Wallet/Modules/Banks.Module/Presentation/Controllers/TransferController.cs)<br/>[AuthorizeBankTransactionWebhookAttribute](/Wallet/Modules/Banks.Module/Presentation/Filters/AuthorizeBankTransactionWebhookAttribute.cs)<br/>[IdempotencyAttribute](/Wallet/Modules/Banks.Module/Presentation/Filters/IdempotencyAttribute.cs) | Exposes HTTP routes, action filters, and request timeout configurations. |
 
 ### 2.3 Exposed Interfaces & Contracts
-- `IBankOutboxWriter`: Used by `BankServices` to persist outbox messages and by `MessagePublisher` to claim batches via `ClaimBatchAsync`.
+- `IBankInboxWriter`: Used by `BankServices` to persist outbox messages and by `MessagePublisher` to claim batches via `ClaimBatchAsync`.
 - `IBankRepository`: Encapsulates bank contract status and status updates for inbound messages.
 - `InboundWebhookMessage`: The integration entity published to RabbitMQ.
 
@@ -112,9 +112,9 @@ The [Shared](/Wallet/Shared) library provides common infrastructure abstractions
 classDiagram
     class Banks_Contracts {
         +InboundWebhookMessage
-        +IBankOutboxWriter
+        +IBankInboxWriter
         +ContractedBanks
-        +InboundTransactionWebhookOutboxMessageStatus
+        +InboundTransactionWebhookInboxMessageStatus
     }
 
     class Transactions_Contracts {
