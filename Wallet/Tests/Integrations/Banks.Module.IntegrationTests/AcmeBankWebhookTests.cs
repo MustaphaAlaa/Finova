@@ -27,7 +27,7 @@ public sealed class AcmeSuccessfulProcessingTests(BankWebhookFixture fixture)
         using var request = fixture.CreateRequest(AcmeWebhookPayloads.Valid, bankCode: "Acme");
         var response = await fixture.Client.SendAsync(request);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(1, await fixture.OutboxCountAsync());
+        Assert.Equal(1, await fixture.InboxCountAsync());
     }
 
     [Fact]
@@ -37,7 +37,7 @@ public sealed class AcmeSuccessfulProcessingTests(BankWebhookFixture fixture)
         using var request = fixture.CreateRequest(AcmeWebhookPayloads.Multiple, bankCode: "Acme");
         var response = await fixture.Client.SendAsync(request);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(1, await fixture.OutboxCountAsync());
+        Assert.Equal(1, await fixture.InboxCountAsync());
     }
 }
 
@@ -142,7 +142,7 @@ public sealed class AcmeIdempotencyTests(BankWebhookFixture fixture)
         using var second = fixture.CreateRequest(AcmeWebhookPayloads.Valid, timestamp, "Acme");
         await fixture.Client.SendAsync(first);
         await fixture.Client.SendAsync(second);
-        Assert.Equal(1, await fixture.OutboxCountAsync());
+        Assert.Equal(1, await fixture.InboxCountAsync());
     }
 
     [Fact]
@@ -155,7 +155,7 @@ public sealed class AcmeIdempotencyTests(BankWebhookFixture fixture)
             DateTimeOffset.UtcNow.AddSeconds(1).ToUnixTimeSeconds().ToString(), "Acme");
         await fixture.Client.SendAsync(first);
         await fixture.Client.SendAsync(second);
-        Assert.Equal(2, await fixture.OutboxCountAsync());
+        Assert.Equal(2, await fixture.InboxCountAsync());
     }
 
     [Fact]
@@ -166,7 +166,7 @@ public sealed class AcmeIdempotencyTests(BankWebhookFixture fixture)
         using var first = fixture.CreateRequest(AcmeWebhookPayloads.Valid, timestamp, "Acme");
         using var second = fixture.CreateRequest(AcmeWebhookPayloads.Valid, timestamp, "Acme");
         await Task.WhenAll(fixture.Client.SendAsync(first), fixture.Client.SendAsync(second));
-        Assert.Equal(1, await fixture.OutboxCountAsync());
+        Assert.Equal(1, await fixture.InboxCountAsync());
     }
 
     [Fact]
@@ -184,7 +184,7 @@ public sealed class AcmeIdempotencyTests(BankWebhookFixture fixture)
         using var replay = fixture.CreateRequest(AcmeWebhookPayloads.Valid, timestamp, "Acme");
         var second = await fixture.Client.SendAsync(replay);
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
-        Assert.Equal(2, await fixture.OutboxCountAsync());
+        Assert.Equal(2, await fixture.InboxCountAsync());
     }
 }
 
@@ -202,11 +202,11 @@ public sealed class AcmeResilienceTests(BankWebhookFixture fixture)
     }
 
     [Fact]
-    public async Task AcmeOutboxPersistenceFailure_DoesNotReturnSuccess()
+    public async Task AcmeInboxPersistenceFailure_DoesNotReturnSuccess()
     {
         await fixture.ResetAsync();
         const string renamed = "InboundWebhookMessages_acme_unavailable";
-        await fixture.RenameOutboxTableAsync(renamed);
+        await fixture.RenameInboxTableAsync(renamed);
         try
         {
             using var request = fixture.CreateRequest(AcmeWebhookPayloads.Valid, bankCode: "Acme");
@@ -215,7 +215,7 @@ public sealed class AcmeResilienceTests(BankWebhookFixture fixture)
         }
         finally
         {
-            await fixture.RestoreOutboxTableAsync(renamed);
+            await fixture.RestoreInboxTableAsync(renamed);
         }
     }
 

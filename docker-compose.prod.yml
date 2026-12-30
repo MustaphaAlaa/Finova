@@ -79,12 +79,12 @@ services:
       retries: 5
       start_period: 40s
 
-  finova-outbox-worker:
-    container_name: finova-outbox-worker
+  finova-inbox-worker:
+    container_name: finova-inbox-worker
     build:
       context: ./Wallet
-      dockerfile: Host/Finova.Workers/OutboxWorker/Dockerfiles/Dockerfile.prod
-    image: finova-outbox-worker:latest
+      dockerfile: Host/Finova.Workers/Workers/Dockerfiles/Dockerfile.prod
+    image: finova-inbox-worker:latest
     restart: unless-stopped
     depends_on:
       finova-database:

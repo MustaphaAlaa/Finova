@@ -4,10 +4,10 @@ using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
-using OutboxWorker.Workers;
+using Workers.Workers;
 using Transaction.Contracts.Interfaces;
 
-namespace OutboxWorker.UnitTests;
+namespace Workers.UnitTests;
 
 public class BankTransactionStageFlusherWorkerTests
 {

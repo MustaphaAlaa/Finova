@@ -4,7 +4,7 @@ namespace Banks.Contracts.Enums;
 /// <summary>
 /// Defines the processing states of an inbound webhook message.
 /// </summary>
-public enum InboundTransactionWebhookOutboxMessageStatus
+public enum InboundTransactionWebhookInboxMessageStatus
 {
     /// <summary>
     /// The message has been persisted and is waiting to be processed.

@@ -12,24 +12,19 @@ namespace Banks.Application.Services;
 
 public class BankServices(
     IBankRepository bankRepository,
-    IBankOutboxWriter outboxWriter,
+    IBankInboxWriter inboxWriter,
     IWebhookDeliveryValidator webhookDeliveryValidator,
-    ILogger<BankServices> logger)
-    : IBankServices
+    ILogger<BankServices> logger
+) : IBankServices
 {
-    public async Task WriteToOutboxAsync(BankTransactionWebhookRequest request,
-        CancellationToken ct)
+    public async Task WriteToInboxAsync(BankTransactionWebhookRequest request, CancellationToken ct)
     {
         await webhookDeliveryValidator.ValidateNewDeliveryAsync(request, ct);
 
-
         var jsonStr = request.Payload.RootElement.GetRawText();
-        long payloadSizeBytes =
-            Encoding.UTF8.GetByteCount(jsonStr);
-
+        long payloadSizeBytes = Encoding.UTF8.GetByteCount(jsonStr);
 
         var bank = await bankRepository.GetBankByNameAsync(request.BankCode);
-
 
         var msg = new InboundWebhookMessage
         {
@@ -40,15 +35,21 @@ public class BankServices(
             Payload = request.Payload,
             PayloadSizeBytes = payloadSizeBytes,
             ReceivedAtUtc = DateTime.UtcNow,
-            Status = InboundTransactionWebhookOutboxMessageStatus.Pending,
+            Status = InboundTransactionWebhookInboxMessageStatus.Pending,
         };
 
-        await outboxWriter.CreateAsync(msg, ct);
-        await outboxWriter.SaveChangesAsync(ct);
+        await inboxWriter.CreateAsync(msg, ct);
+        await inboxWriter.SaveChangesAsync(ct);
 
         logger.LogInformation(
-            "Outbox message for webhook delivery {WebhookDeliveryId} " +
-            "was created successfully.",
-            request.WebhookDeliveryId);
+            "Inbox message for webhook delivery {WebhookDeliveryId} "
+                + "was created successfully.",
+            request.WebhookDeliveryId
+        );
+    }
+
+    public Task WriteToInboxAsync(string request, CancellationToken ct)
+    {
+        throw new NotImplementedException();
     }
 }

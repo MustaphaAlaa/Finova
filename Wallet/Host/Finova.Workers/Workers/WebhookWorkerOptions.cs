@@ -1,4 +1,4 @@
-namespace OutboxWorker.Workers;
+namespace Workers.Workers;
 
 public sealed class WebhookWorkerOptions
 {

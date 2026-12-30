@@ -107,7 +107,7 @@ public sealed class BankWebhookFixture : IAsyncLifetime
         return request;
     }
 
-    public async Task<int> OutboxCountAsync()
+    public async Task<int> InboxCountAsync()
     {
         using var scope = Services.CreateScope();
         return await scope.ServiceProvider.GetRequiredService<BanksDbContext>().InboundWebhookMessages.CountAsync();
@@ -119,14 +119,14 @@ public sealed class BankWebhookFixture : IAsyncLifetime
         await redis.GetDatabase().KeyExpireAsync($"idempotency:{bankCode}:{signature}", ttl);
     }
 
-    public async Task RenameOutboxTableAsync(string tableName)
+    public async Task RenameInboxTableAsync(string tableName)
     {
         using var scope = Services.CreateScope();
         await scope.ServiceProvider.GetRequiredService<BanksDbContext>().Database
             .ExecuteSqlRawAsync($"ALTER TABLE banks.\"InboundWebhookMessages\" RENAME TO \"{tableName}\"");
     }
 
-    public async Task RestoreOutboxTableAsync(string tableName)
+    public async Task RestoreInboxTableAsync(string tableName)
     {
         using var scope = Services.CreateScope();
         await scope.ServiceProvider.GetRequiredService<BanksDbContext>().Database

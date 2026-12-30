@@ -72,7 +72,7 @@ public class TransactionServicesTests
             .Returns(Task.CompletedTask);
         _repository.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
-        var updatedStatus = (InboundTransactionWebhookOutboxMessageStatus?)null;
+        var updatedStatus = (InboundTransactionWebhookInboxMessageStatus?)null;
         await _sut.ProcessInboundTransactionMessageAsync(
             message,
             (updatedMessage, status, _) =>
@@ -93,7 +93,7 @@ public class TransactionServicesTests
         transaction.Amount.Should().Be(10.25m);
         transaction.Reference.Should().Be("ref-1");
         transaction.Id.Should().NotBeEmpty();
-        updatedStatus.Should().Be(InboundTransactionWebhookOutboxMessageStatus.Succeeded);
+        updatedStatus.Should().Be(InboundTransactionWebhookInboxMessageStatus.Succeeded);
         processingStatus.Should().Be(TransactionMessageProcessingStatus.Processed);
         processingReason.Should().BeNull();
         _repository.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
@@ -118,7 +118,7 @@ public class TransactionServicesTests
             .Returns(Task.CompletedTask);
         _repository.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
 
-        var updatedStatus = (InboundTransactionWebhookOutboxMessageStatus?)null;
+        var updatedStatus = (InboundTransactionWebhookInboxMessageStatus?)null;
         await _sut.ProcessInboundTransactionMessageAsync(
             message,
             (_, status, _) =>
@@ -127,7 +127,7 @@ public class TransactionServicesTests
                 return Task.FromResult(1);
             });
 
-        updatedStatus.Should().Be(InboundTransactionWebhookOutboxMessageStatus.Failed);
+        updatedStatus.Should().Be(InboundTransactionWebhookInboxMessageStatus.Failed);
         processingStatus.Should().Be(TransactionMessageProcessingStatus.Rejected);
         processingReason.Should().StartWith("Invalid JSON payload:");
         _stager.Verify(
@@ -191,7 +191,7 @@ public class TransactionServicesTests
         _repository.Verify(x => x.WriteMessageProcessingRecordAsync(
             It.IsAny<InboundWebhookMessage>(), It.IsAny<TransactionMessageProcessingStatus>(), It.IsAny<string?>(),
             It.IsAny<CancellationToken>()), Times.Never);
-        // Catches a message being reported processed when its durable outbox status was not updated.
+        // Catches a message being reported processed when its durable inbox status was not updated.
     }
 
     [Fact]

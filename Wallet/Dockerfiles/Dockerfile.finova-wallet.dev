@@ -6,7 +6,7 @@ RUN dotnet tool install --global dotnet-ef --version 10.*
 WORKDIR /src/finova-wallet
 
  COPY ["Host/Finova.API/Finova.API.csproj", "Host/Finova.API/"]
-COPY ["Host/Finova.Workers/OutboxWorker/OutboxWorker.csproj", "Host/Finova.Workers/OutboxWorker/"]
+COPY ["Host/Finova.Workers/Workers/Workers.csproj", "Host/Finova.Workers/Workers/"]
 
 COPY ["Modules/Banks.Module/Application/Banks.Application.csproj", "Modules/Banks.Module/Application/"]
 COPY ["Modules/Banks.Module/Contracts/Banks.Contracts.csproj", "Modules/Banks.Module/Contracts/"]
@@ -34,7 +34,7 @@ COPY ["Tests/Integrations/Transactions.Module.IntegrationTests/Transactions.Modu
 
 COPY ["Tests/Integrations/Finova.API.IntegrationTests/Finova.API.IntegrationTests.csproj", "Tests/Integrations/Finova.API.IntegrationTests/"]
 
-COPY ["Tests/Integrations/OutboxWorker.IntegrationTests/OutboxWorker.IntegrationTests.csproj", "Tests/Integrations/OutboxWorker.IntegrationTests/"]
+COPY ["Tests/Integrations/Workers.IntegrationTests/Workers.IntegrationTests.csproj", "Tests/Integrations/Workers.IntegrationTests/"]
 
 COPY ["Tests/Integrations/Shared.IntegrationTests/Shared.IntegrationTests.csproj", "Tests/Integrations/Shared.IntegrationTests/"]
 
@@ -48,7 +48,7 @@ COPY ["Tests/UnitTesting/Shared.UnitTests/Shared.UnitTests.csproj", "Tests/UnitT
 
 COPY ["Tests/UnitTesting/Transactions.Module.UnitTests/Transactions.Module.UnitTests.csproj", "Tests/UnitTesting/Transactions.Module.UnitTests/"]
 
-COPY ["Tests/UnitTesting/OutboxWorker.UnitTests/OutboxWorker.UnitTests.csproj", "Tests/UnitTesting/OutboxWorker.UnitTests/"]
+COPY ["Tests/UnitTesting/Workers.UnitTests/Workers.UnitTests.csproj", "Tests/UnitTesting/Workers.UnitTests/"]
 
  
 

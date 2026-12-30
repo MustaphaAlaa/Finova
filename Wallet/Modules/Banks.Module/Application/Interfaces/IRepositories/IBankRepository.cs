@@ -12,7 +12,7 @@ public interface IBankRepository : IBaseRepository<Bank>
 
     Task<int> UpdateMessageStatusAsync(
         InboundWebhookMessage message,
-        InboundTransactionWebhookOutboxMessageStatus status,
+        InboundTransactionWebhookInboxMessageStatus status,
         CancellationToken cancellationToken = default
     );
 

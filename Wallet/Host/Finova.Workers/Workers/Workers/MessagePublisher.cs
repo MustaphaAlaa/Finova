@@ -4,7 +4,7 @@ using Banks.Contracts.Interfaces;
 using MassTransit;
 using Microsoft.Extensions.Options;
 
-namespace OutboxWorker.Workers;
+namespace Workers.Workers;
 
 public sealed class MessagePublisher(
     IBus bus,
@@ -24,9 +24,9 @@ public sealed class MessagePublisher(
             {
                 using var scope = scopeFactory.CreateScope();
 
-                var outboxWriter = scope.ServiceProvider.GetRequiredService<IBankOutboxWriter>();
+                var inboxWriter = scope.ServiceProvider.GetRequiredService<IBankInboxWriter>();
 
-                List<InboundWebhookMessage>? claimed = await outboxWriter.ClaimBatchAsync(
+                List<InboundWebhookMessage>? claimed = await inboxWriter.ClaimBatchAsync(
                     ct: stoppingToken
                 );
 

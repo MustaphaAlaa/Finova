@@ -1,4 +1,4 @@
-﻿namespace OutboxWorker.IntegrationTests;
+﻿namespace Workers.IntegrationTests;
 
 public class UnitTest1
 {

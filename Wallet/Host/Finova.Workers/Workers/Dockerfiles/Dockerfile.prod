@@ -3,7 +3,7 @@
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
-COPY ["Host/Finova.Workers/OutboxWorker/OutboxWorker.csproj", "Host/Finova.Workers/OutboxWorker/"]
+COPY ["Host/Finova.Workers/Workers/Workers.csproj", "Host/Finova.Workers/Workers/"]
 
 # Banks
 
@@ -32,16 +32,16 @@ COPY ["Modules/Transactions.Module/Infrastructure/Transactions.Infrastructure.cs
 
 COPY ["Shared/Shared.csproj", "Shared/"]
 
-RUN dotnet restore "Host/Finova.Workers/OutboxWorker/OutboxWorker.csproj"
+RUN dotnet restore "Host/Finova.Workers/Workers/Workers.csproj"
 
 
-COPY ["Host/Finova.Workers/OutboxWorker/", "Host/Finova.Workers/OutboxWorker/"]
+COPY ["Host/Finova.Workers/Workers/", "Host/Finova.Workers/Workers/"]
 
 COPY ["Modules/", "Modules/"]
 
 COPY ["Shared/", "Shared/"]
 
-RUN dotnet publish "Host/Finova.Workers/OutboxWorker/OutboxWorker.csproj" \
+RUN dotnet publish "Host/Finova.Workers/Workers/Workers.csproj" \
     -c Release \
     -o /app/publish
 
@@ -51,4 +51,4 @@ WORKDIR /app
 
 COPY --from=build /app/publish .
 
-ENTRYPOINT ["dotnet", "OutboxWorker.dll"]
+ENTRYPOINT ["dotnet", "Workers.dll"]

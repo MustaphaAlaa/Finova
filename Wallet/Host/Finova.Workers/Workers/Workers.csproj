@@ -3,7 +3,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UserSecretsId>dotnet-OutboxWorker-9dfecb63-3961-4805-bdda-d39434357cb9</UserSecretsId>
+    <UserSecretsId>dotnet-Workers-9dfecb63-3961-4805-bdda-d39434357cb9</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

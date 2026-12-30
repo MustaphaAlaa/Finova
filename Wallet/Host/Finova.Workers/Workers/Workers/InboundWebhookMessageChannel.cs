@@ -5,7 +5,7 @@ using Banks.Contracts.Enums;
 using Microsoft.Extensions.DependencyInjection;
 using Transaction.Contracts.Interfaces;
 
-namespace OutboxWorker.Workers;
+namespace Workers.Workers;
 
 public sealed class InboundWebhookMessageChannel(
     IServiceScopeFactory scopeFactory,
@@ -92,7 +92,7 @@ public sealed class InboundWebhookMessageChannel(
 
             await bankRepository.UpdateMessageStatusAsync(
                 workItem.Message,
-                InboundTransactionWebhookOutboxMessageStatus.Processing,
+                InboundTransactionWebhookInboxMessageStatus.Processing,
                 workItem.CancellationToken
             );
 

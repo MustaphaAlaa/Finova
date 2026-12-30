@@ -1,6 +1,6 @@
 using Banks.Infrastructure.Extensions;
 using MassTransit;
-using OutboxWorker.Workers;
+using Workers.Workers;
 using Shared.Exceptions;
 using Transaction.Contracts.Interfaces;
 using Transaction.Infrastructure;

@@ -8,9 +8,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Transaction.Contracts.Interfaces;
-using OutboxWorker.Workers;
+using Workers.Workers;
 
-namespace OutboxWorker.UnitTests;
+namespace Workers.UnitTests;
 
 public class InboundWebhookMessageChannelTests
 {
@@ -22,11 +22,11 @@ public class InboundWebhookMessageChannelTests
         var bankRepository = _fixture.Freeze<Mock<IBankRepository>>();
         var transactionServices = _fixture.Freeze<Mock<ITransactionServies>>();
         bankRepository.Setup(x => x.UpdateMessageStatusAsync(
-                It.IsAny<InboundWebhookMessage>(), It.IsAny<InboundTransactionWebhookOutboxMessageStatus>(), It.IsAny<CancellationToken>()))
+                It.IsAny<InboundWebhookMessage>(), It.IsAny<InboundTransactionWebhookInboxMessageStatus>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(1);
         bankRepository.Setup(x => x.SaveChangesAsync(It.IsAny<CancellationToken>())).ReturnsAsync(1);
         transactionServices.Setup(x => x.ProcessInboundTransactionMessageAsync(
-                It.IsAny<InboundWebhookMessage>(), It.IsAny<Func<InboundWebhookMessage, InboundTransactionWebhookOutboxMessageStatus, CancellationToken, Task<int>>>(), It.IsAny<CancellationToken>()))
+                It.IsAny<InboundWebhookMessage>(), It.IsAny<Func<InboundWebhookMessage, InboundTransactionWebhookInboxMessageStatus, CancellationToken, Task<int>>>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
         using var provider = CreateProvider(bankRepository.Object, transactionServices.Object);
@@ -38,9 +38,9 @@ public class InboundWebhookMessageChannelTests
             await channel.EnqueueAsync(message, CancellationToken.None);
 
             bankRepository.Verify(x => x.UpdateMessageStatusAsync(
-                message, InboundTransactionWebhookOutboxMessageStatus.Processing, It.IsAny<CancellationToken>()), Times.Once);
+                message, InboundTransactionWebhookInboxMessageStatus.Processing, It.IsAny<CancellationToken>()), Times.Once);
             transactionServices.Verify(x => x.ProcessInboundTransactionMessageAsync(
-                message, It.IsAny<Func<InboundWebhookMessage, InboundTransactionWebhookOutboxMessageStatus, CancellationToken, Task<int>>>(), It.IsAny<CancellationToken>()), Times.Once);
+                message, It.IsAny<Func<InboundWebhookMessage, InboundTransactionWebhookInboxMessageStatus, CancellationToken, Task<int>>>(), It.IsAny<CancellationToken>()), Times.Once);
             bankRepository.Verify(x => x.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Once);
             // Catches acknowledgements happening before status update, processing, and save complete.
         }
@@ -56,11 +56,11 @@ public class InboundWebhookMessageChannelTests
         var bankRepository = _fixture.Freeze<Mock<IBankRepository>>();
         var transactionServices = _fixture.Freeze<Mock<ITransactionServies>>();
         bankRepository.Setup(x => x.UpdateMessageStatusAsync(
-                It.IsAny<InboundWebhookMessage>(), It.IsAny<InboundTransactionWebhookOutboxMessageStatus>(), It.IsAny<CancellationToken>()))
+                It.IsAny<InboundWebhookMessage>(), It.IsAny<InboundTransactionWebhookInboxMessageStatus>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(1);
         var expected = new InvalidOperationException("processing failed");
         transactionServices.Setup(x => x.ProcessInboundTransactionMessageAsync(
-                It.IsAny<InboundWebhookMessage>(), It.IsAny<Func<InboundWebhookMessage, InboundTransactionWebhookOutboxMessageStatus, CancellationToken, Task<int>>>(), It.IsAny<CancellationToken>()))
+                It.IsAny<InboundWebhookMessage>(), It.IsAny<Func<InboundWebhookMessage, InboundTransactionWebhookInboxMessageStatus, CancellationToken, Task<int>>>(), It.IsAny<CancellationToken>()))
             .ThrowsAsync(expected);
 
         using var provider = CreateProvider(bankRepository.Object, transactionServices.Object);
@@ -86,11 +86,11 @@ public class InboundWebhookMessageChannelTests
         var bankRepository = _fixture.Freeze<Mock<IBankRepository>>();
         var transactionServices = _fixture.Freeze<Mock<ITransactionServies>>();
         bankRepository.Setup(x => x.UpdateMessageStatusAsync(
-                It.IsAny<InboundWebhookMessage>(), It.IsAny<InboundTransactionWebhookOutboxMessageStatus>(), It.IsAny<CancellationToken>()))
+                It.IsAny<InboundWebhookMessage>(), It.IsAny<InboundTransactionWebhookInboxMessageStatus>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(1);
         using var cancellation = new CancellationTokenSource();
         transactionServices.Setup(x => x.ProcessInboundTransactionMessageAsync(
-                It.IsAny<InboundWebhookMessage>(), It.IsAny<Func<InboundWebhookMessage, InboundTransactionWebhookOutboxMessageStatus, CancellationToken, Task<int>>>(), cancellation.Token))
+                It.IsAny<InboundWebhookMessage>(), It.IsAny<Func<InboundWebhookMessage, InboundTransactionWebhookInboxMessageStatus, CancellationToken, Task<int>>>(), cancellation.Token))
             .Returns(() =>
             {
                 cancellation.Cancel();

@@ -1,6 +1,6 @@
 using Transaction.Contracts.Interfaces;
 
-namespace OutboxWorker.Workers;
+namespace Workers.Workers;
 
 public sealed class BankTransactionStageFlusherWorker(
     IServiceScopeFactory scopeFactory,

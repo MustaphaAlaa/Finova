@@ -1,6 +1,6 @@
 using Banks.Application.Interfaces.IRepositories;
 using Banks.Contracts.Interfaces;
-using Banks.Infrastructure.Outbox;
+using Banks.Infrastructure.Inbox;
 using Banks.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -13,15 +13,13 @@ namespace Banks.Infrastructure.Extensions;
 public static class BanksInfrastructureExtension
 {
     public static void AddBanksInfrastructure(
-        this IServiceCollection services, 
+        this IServiceCollection services,
         string connectionString
     )
     {
         services.AddScoped<IBankRepository, BankRepository>();
         services.AddScoped<IBankAccountTransferRepository, BankAccountTransferRepository>();
-        services.AddScoped<IBankOutboxWriter, BankOutboxWriter>();
-
-     
+        services.AddScoped<IBankInboxWriter, BankInboxWriter>();
 
         services.AddDbContext<BanksDbContext>(opt =>
             opt.UseNpgsql(

@@ -81,5 +81,5 @@ public sealed class InboundWebhookMessage
     /// <summary>
     /// Gets or sets the current processing status of the webhook message.
     /// </summary>
-    public InboundTransactionWebhookOutboxMessageStatus Status { get; init; } 
+    public InboundTransactionWebhookInboxMessageStatus Status { get; init; }
 }

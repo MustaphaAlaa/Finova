@@ -15,7 +15,7 @@ public interface ITransactionServies
          InboundWebhookMessage message,
          Func<
              InboundWebhookMessage,
-             InboundTransactionWebhookOutboxMessageStatus,
+             InboundTransactionWebhookInboxMessageStatus,
              CancellationToken,
              Task<int>
          > UpdateMessageStatusDlg,

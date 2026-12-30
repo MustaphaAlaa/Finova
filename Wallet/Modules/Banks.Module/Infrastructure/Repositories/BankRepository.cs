@@ -30,7 +30,7 @@ internal sealed class BankRepository(BanksDbContext dbContext)
 
     public async Task<int> UpdateMessageStatusAsync(
         InboundWebhookMessage message,
-        InboundTransactionWebhookOutboxMessageStatus status,
+        InboundTransactionWebhookInboxMessageStatus status,
         CancellationToken cancellationToken = default
     )
     {

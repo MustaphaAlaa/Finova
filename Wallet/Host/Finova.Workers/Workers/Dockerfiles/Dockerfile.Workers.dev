@@ -10,7 +10,7 @@ ENV DOTNET_WATCH_SUPPRESS_LAUNCH_BROWSER=1
 
 WORKDIR /app/src/finova-wallet
 
-COPY ["Host/Finova.Workers/OutboxWorker/OutboxWorker.csproj", "Host/Finova.Workers/OutboxWorker/"]
+COPY ["Host/Finova.Workers/Workers/Workers.csproj", "Host/Finova.Workers/Workers/"]
 
 COPY  "Modules/Banks.Module/Application/Banks.Application.csproj" "Modules/Banks.Module/Application/"
 
@@ -30,14 +30,14 @@ COPY ["Modules/Transactions.Module/Application/Transactions.Application.csproj",
 
 COPY ["Shared/Shared.csproj", "Shared/"]
 
-RUN dotnet restore "Host/Finova.Workers/OutboxWorker/OutboxWorker.csproj"
+RUN dotnet restore "Host/Finova.Workers/Workers/Workers.csproj"
 
-COPY ["Host/Finova.Workers/OutboxWorker", "Host/Finova.Workers/OutboxWorker/"]
+COPY ["Host/Finova.Workers/Workers", "Host/Finova.Workers/Workers/"]
 COPY ["Modules/Banks.Module", "Modules/Banks.Module/"]
 COPY ["Modules/Identity.Module/Contracts", "Modules/Identity.Module/Contracts"]
 COPY ["Modules/Transactions.Module", "Modules/Transactions.Module"]
 COPY ["Shared/", "Shared/"]
 
-WORKDIR /app/src/finova-wallet/Host/Finova.Workers/OutboxWorker
+WORKDIR /app/src/finova-wallet/Host/Finova.Workers/Workers
 
 CMD ["dotnet", "watch", "run", "--non-interactive"]

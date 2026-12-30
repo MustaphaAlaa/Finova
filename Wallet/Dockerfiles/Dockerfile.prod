@@ -7,7 +7,7 @@ WORKDIR /src
 COPY ["Host/Finova.API/Finova.API.csproj", "Host/Finova.API/"]
  
 
-COPY ["Host/Finova.Workers/OutboxWorker/OutboxWorker.csproj", "Host/Finova.Workers/OutboxWorker/"]
+COPY ["Host/Finova.Workers/Workers/Workers.csproj", "Host/Finova.Workers/Workers/"]
 
 # Banks Module
 

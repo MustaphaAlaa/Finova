@@ -8,10 +8,10 @@ using MassTransit;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
-using OutboxWorker.Workers;
+using Workers.Workers;
 using Transaction.Contracts.Interfaces;
 
-namespace OutboxWorker.UnitTests;
+namespace Workers.UnitTests;
 
 public class InboundWebhookMessagesConsumerTests
 {
@@ -36,13 +36,13 @@ public class InboundWebhookMessagesConsumerTests
 
         var bankRepository = _fixture.Freeze<Mock<IBankRepository>>();
         bankRepository.Setup(x => x.UpdateMessageStatusAsync(
-                message, It.IsAny<InboundTransactionWebhookOutboxMessageStatus>(), cancellation.Token))
+                message, It.IsAny<InboundTransactionWebhookInboxMessageStatus>(), cancellation.Token))
             .ReturnsAsync(1);
         bankRepository.Setup(x => x.SaveChangesAsync(cancellation.Token)).ReturnsAsync(1);
         var transactionServices = _fixture.Freeze<Mock<ITransactionServies>>();
         transactionServices.Setup(x => x.ProcessInboundTransactionMessageAsync(
                 message,
-                It.IsAny<Func<InboundWebhookMessage, InboundTransactionWebhookOutboxMessageStatus, CancellationToken, Task<int>>>(),
+                It.IsAny<Func<InboundWebhookMessage, InboundTransactionWebhookInboxMessageStatus, CancellationToken, Task<int>>>(),
                 cancellation.Token))
             .Returns(Task.CompletedTask);
 
@@ -61,7 +61,7 @@ public class InboundWebhookMessagesConsumerTests
 
             transactionServices.Verify(x => x.ProcessInboundTransactionMessageAsync(
                 message,
-                It.IsAny<Func<InboundWebhookMessage, InboundTransactionWebhookOutboxMessageStatus, CancellationToken, Task<int>>>(),
+                It.IsAny<Func<InboundWebhookMessage, InboundTransactionWebhookInboxMessageStatus, CancellationToken, Task<int>>>(),
                 cancellation.Token), Times.Once);
             bankRepository.Verify(x => x.SaveChangesAsync(cancellation.Token), Times.Once);
             // Catches acknowledgement before queued processing finishes or loss of the broker cancellation token.

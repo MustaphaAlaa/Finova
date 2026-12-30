@@ -208,7 +208,7 @@ dotnet run
 
 **Terminal 2 — Outbox Worker Host:**
 ```bash
-cd Wallet/Host/Finova.Workers/OutboxWorker
+cd Wallet/Host/Finova.Workers/Workers
 dotnet run
 ```
 
@@ -245,8 +245,8 @@ dotnet test Wallet/Tests/UnitTesting/Banks.Module.UnitTests/
 # Transactions Module Tests (49 tests)
 dotnet test Wallet/Tests/UnitTesting/Transactions.Module.UnitTests/
 
-# Outbox Worker Tests (8 tests)
-dotnet test Wallet/Tests/UnitTesting/OutboxWorker.UnitTests/
+# Workers Tests (8 tests)
+dotnet test Wallet/Tests/UnitTesting/Workers.UnitTests/
 
 # Shared Utilities Tests (10 tests)
 dotnet test Wallet/Tests/UnitTesting/Shared.UnitTests/
@@ -274,7 +274,7 @@ The `docs/` directory contains architecture documentation and workflow guides:
 ### Workflows
 - [Webhook Ingestion](docs/workflows/webhook-ingestion.md) — End-to-end lifecycle of an incoming bank webhook.
 - [Webhook Authentication](docs/workflows/webhook-authentication.md) — HMAC-SHA256 verification and replay protection.
-- [Outbox Processing](docs/workflows/outbox-processing.md) — Payload-size-aware claiming and concurrency.
+- [Outbox Processing](docs/workflows/inbox-processing.md) — Payload-size-aware claiming and concurrency.
 - [Transaction Processing](docs/workflows/transaction-processing.md) — Consumption, validation, staging, and flushing.
 - [Idempotency](docs/workflows/idempotency.md) — Redis distributed lock and database constraints.
 - [Transaction Parsing](docs/workflows/transaction-parsing.md) — Factory pattern and zero-allocation span parsing.

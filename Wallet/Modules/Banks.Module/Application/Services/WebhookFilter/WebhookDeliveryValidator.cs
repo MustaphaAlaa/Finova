@@ -9,27 +9,33 @@ namespace Banks.Application.Services.WebhookFilter;
 
 /// <inheritdoc/>
 /// <param name="bankRepository"><see cref="IBankRepository"/></param>
-/// <param name="outboxWriter"><see cref="IBankOutboxWriter"/></param>
+/// <param name="inboxWriter"><see cref="IBankInboxWriter"/></param>
 /// <param name="logger">
 /// The logger used to log messages for <see cref="WebhookDeliveryValidator"/>.
 /// </param>
 public class WebhookDeliveryValidator(
     IBankRepository bankRepository,
-    IBankOutboxWriter outboxWriter,
+    IBankInboxWriter inboxWriter,
     ILogger<WebhookDeliveryValidator> logger
 ) : IWebhookDeliveryValidator
 {
-    public async Task ValidateNewDeliveryAsync(BankTransactionWebhookRequest request, CancellationToken ct)
+    public async Task ValidateNewDeliveryAsync(
+        BankTransactionWebhookRequest request,
+        CancellationToken ct
+    )
     {
         ValidateRequiredFields(request);
 
         await ValidateBankAsync(request, ct);
 
-        var deliveryAlreadyExists = await outboxWriter.ExistsByDeliveryIdAsync(request.WebhookDeliveryId, ct);
+        var deliveryAlreadyExists = await inboxWriter.ExistsByDeliveryIdAsync(
+            request.WebhookDeliveryId,
+            ct
+        );
 
         if (deliveryAlreadyExists)
         {
-            logger.LogWarning("Transaction Webhook Request is already exist in outbox table");
+            logger.LogWarning("Transaction Webhook Request is already exist in inbox table");
             throw new ValidationException("Transaction Webhook Request is already sent to us.");
         }
     }
@@ -55,7 +61,10 @@ public class WebhookDeliveryValidator(
         }
     }
 
-    private async Task ValidateBankAsync(BankTransactionWebhookRequest request, CancellationToken ct)
+    private async Task ValidateBankAsync(
+        BankTransactionWebhookRequest request,
+        CancellationToken ct
+    )
     {
         var bank = await bankRepository.GetBankByNameAsync(request.BankCode, ct);
 

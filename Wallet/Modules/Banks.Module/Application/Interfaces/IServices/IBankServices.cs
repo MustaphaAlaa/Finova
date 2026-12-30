@@ -4,6 +4,8 @@ namespace Banks.Application.Interfaces.IServices;
 
 public interface IBankServices
 {
-    Task WriteToOutboxAsync(BankTransactionWebhookRequest request,
+    Task WriteToInboxAsync(BankTransactionWebhookRequest request,
+        CancellationToken ct);
+    Task WriteToInboxAsync(string request,
         CancellationToken ct);
 }

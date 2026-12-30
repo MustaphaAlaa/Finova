@@ -1,7 +1,7 @@
 using Banks.Contracts.Entities;
 using MassTransit;
 
-namespace OutboxWorker.Workers;
+namespace Workers.Workers;
 
 public class InboundWebhookMessagesConsumer(InboundWebhookMessageChannel messageChannel)
     : IConsumer<InboundWebhookMessage>

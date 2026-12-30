@@ -30,7 +30,7 @@ public sealed class SuccessfulProcessingTests(BankWebhookFixture fixture)
         using var request = fixture.CreateRequest(WebhookPayloads.Valid);
         var response = await fixture.Client.SendAsync(request);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(1, await fixture.OutboxCountAsync());
+        Assert.Equal(1, await fixture.InboxCountAsync());
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public sealed class SuccessfulProcessingTests(BankWebhookFixture fixture)
         using var request = fixture.CreateRequest(WebhookPayloads.Multiple);
         var response = await fixture.Client.SendAsync(request);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(1, await fixture.OutboxCountAsync());
+        Assert.Equal(1, await fixture.InboxCountAsync());
     }
 }
 
@@ -145,7 +145,7 @@ public sealed class IdempotencyTests(BankWebhookFixture fixture)
         using var second = fixture.CreateRequest(WebhookPayloads.Valid, timestamp);
         await fixture.Client.SendAsync(first);
         await fixture.Client.SendAsync(second);
-        Assert.Equal(1, await fixture.OutboxCountAsync());
+        Assert.Equal(1, await fixture.InboxCountAsync());
     }
 
     [Fact]
@@ -156,7 +156,7 @@ public sealed class IdempotencyTests(BankWebhookFixture fixture)
         using var second = fixture.CreateRequest(WebhookPayloads.Valid, DateTimeOffset.UtcNow.AddSeconds(1).ToUnixTimeSeconds().ToString());
         await fixture.Client.SendAsync(first);
         await fixture.Client.SendAsync(second);
-        Assert.Equal(2, await fixture.OutboxCountAsync());
+        Assert.Equal(2, await fixture.InboxCountAsync());
     }
 
     [Fact]
@@ -167,7 +167,7 @@ public sealed class IdempotencyTests(BankWebhookFixture fixture)
         using var first = fixture.CreateRequest(WebhookPayloads.Valid, timestamp);
         using var second = fixture.CreateRequest(WebhookPayloads.Valid, timestamp);
         await Task.WhenAll(fixture.Client.SendAsync(first), fixture.Client.SendAsync(second));
-        Assert.Equal(1, await fixture.OutboxCountAsync());
+        Assert.Equal(1, await fixture.InboxCountAsync());
     }
 
     [Fact]
@@ -185,7 +185,7 @@ public sealed class IdempotencyTests(BankWebhookFixture fixture)
             request.Headers.GetValues("x-PayTech-Webhook-Timestamp").Single());
         var second = await fixture.Client.SendAsync(replay);
         Assert.Equal(HttpStatusCode.OK, second.StatusCode);
-        Assert.Equal(2, await fixture.OutboxCountAsync());
+        Assert.Equal(2, await fixture.InboxCountAsync());
     }
 }
 
@@ -203,11 +203,11 @@ public sealed class ResilienceTests(BankWebhookFixture fixture)
     }
 
     [Fact]
-    public async Task OutboxDatabaseFailure_DoesNotReturnSuccess()
+    public async Task InboxDatabaseFailure_DoesNotReturnSuccess()
     {
         await fixture.ResetAsync();
         const string renamed = "InboundWebhookMessages_unavailable";
-        await fixture.RenameOutboxTableAsync(renamed);
+        await fixture.RenameInboxTableAsync(renamed);
         try
         {
             using var request = fixture.CreateRequest(WebhookPayloads.Valid);
@@ -216,7 +216,7 @@ public sealed class ResilienceTests(BankWebhookFixture fixture)
         }
         finally
         {
-            await fixture.RestoreOutboxTableAsync(renamed);
+            await fixture.RestoreInboxTableAsync(renamed);
         }
     }
 

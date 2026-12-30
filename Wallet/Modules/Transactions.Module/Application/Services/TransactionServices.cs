@@ -52,7 +52,7 @@ public class TransactionServices(
         InboundWebhookMessage message,
         Func<
             InboundWebhookMessage,
-            InboundTransactionWebhookOutboxMessageStatus,
+            InboundTransactionWebhookInboxMessageStatus,
             CancellationToken,
             Task<int>
         > UpdateMessageStatusDlg,
@@ -60,7 +60,7 @@ public class TransactionServices(
     )
     {
         var status = TransactionMessageProcessingStatus.Processed;
-        var msgStatus = InboundTransactionWebhookOutboxMessageStatus.Succeeded;
+        var msgStatus = InboundTransactionWebhookInboxMessageStatus.Succeeded;
         string? reason = null;
 
         try
@@ -194,21 +194,21 @@ public class TransactionServices(
         {
             status = TransactionMessageProcessingStatus.Rejected;
 
-            msgStatus = InboundTransactionWebhookOutboxMessageStatus.Failed;
+            msgStatus = InboundTransactionWebhookInboxMessageStatus.Failed;
             reason = $"Invalid JSON payload: {exception.Message}";
         }
         catch (FormatException ex)
         {
             status = TransactionMessageProcessingStatus.Rejected;
 
-            msgStatus = InboundTransactionWebhookOutboxMessageStatus.Failed;
+            msgStatus = InboundTransactionWebhookInboxMessageStatus.Failed;
             reason = ex.Message;
         }
         catch (ArgumentException exception)
         {
             status = TransactionMessageProcessingStatus.Rejected;
 
-            msgStatus = InboundTransactionWebhookOutboxMessageStatus.Failed;
+            msgStatus = InboundTransactionWebhookInboxMessageStatus.Failed;
             reason = exception.Message;
         }
         catch (OperationCanceledException) when (cancelationToken.IsCancellationRequested)
@@ -219,7 +219,7 @@ public class TransactionServices(
         {
             status = TransactionMessageProcessingStatus.Failed;
 
-            msgStatus = InboundTransactionWebhookOutboxMessageStatus.Failed;
+            msgStatus = InboundTransactionWebhookInboxMessageStatus.Failed;
             reason = exception.Message;
 
             logger.LogError(
