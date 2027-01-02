@@ -1,0 +1,50 @@
+name: BankStatementParser benchmarks
+
+on:
+  push:
+    branches:
+      - week-2
+      - main
+      - integration
+    paths-ignore:
+      - "**/*.md"
+      - "**/*.csv"
+      - "**/*.html"
+
+permissions:
+  contents: read
+
+jobs:
+  benchmarks:
+    name: Run benchmarks
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: "10.0.x"
+
+      - name: Run tests
+        working-directory: BankStatementParser
+        run: dotnet test BankStatementParser.Tests/BankStatementParser.Tests.csproj --configuration Release
+
+      - name: Run BenchmarkDotNet
+        working-directory: BankStatementParser
+        run: dotnet run --configuration Release --project benchmarks/BankStatementParser.Benchmarks/BankStatementParser.Benchmarks.csproj
+
+      - name: Upload benchmark results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: statement-parser-benchmark-results
+          path: |
+            **/StatementParserBenchmarks-*.log
+            **/StatementParserBenchmarks-report.csv
+            **/StatementParserBenchmarks-report.html
+            **/StatementParserBenchmarks-report-github.md
+          retention-days: 30
+          if-no-files-found: warn
