@@ -21,14 +21,14 @@ public sealed class StatementParserIntegrationTests
             result.Succeeded,
             first =>
             {
-                Assert.Equal(1250.75m, first.Amount.Amount);
+                Assert.Equal(1250.75m, first.TransactionAmount.Amount);
                 Assert.Equal(Currency.EUR, first.Currency);
                 Assert.Equal("salary-2026", first.Reference);
                 Assert.Equal(new DateTime(2026, 1, 31, 0, 0, 0, DateTimeKind.Utc), first.Date);
             },
             second =>
             {
-                Assert.Equal(0m, second.Amount.Amount);
+                Assert.Equal(0m, second.TransactionAmount.Amount);
                 Assert.Equal(Currency.EUR, second.Currency);
                 Assert.Equal("fee-refund", second.Reference);
                 Assert.Equal(new DateTime(2026, 2, 1, 0, 0, 0, DateTimeKind.Utc), second.Date);

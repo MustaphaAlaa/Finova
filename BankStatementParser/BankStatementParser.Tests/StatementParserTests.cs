@@ -71,7 +71,7 @@ public sealed class StatementParserTests
     {
         var result = new StatementParser(Bank.Acme).Parse($"{amount}//one-decimal//20260101", Currency.USD);
 
-        Assert.Equal(expected, Assert.Single(result.Succeeded).Amount.Amount);
+        Assert.Equal(expected, Assert.Single(result.Succeeded).TransactionAmount.Amount);
         Assert.Empty(result.Failed);
     }
 
@@ -97,8 +97,21 @@ public sealed class StatementParserTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new StatementParser(Bank.Acme).Parse("", (Currency)999));
 
     [Fact]
-    public void Parse_PayTech_ThrowsNotSupportedException() =>
-        Assert.Throws<NotSupportedException>(() => new StatementParser(Bank.PayTech).Parse("", Currency.USD));
+    public void Parse_PayTech_ParsesDateAmountReferenceAndMetadata()
+    {
+        const string line = "20250615156,50#202506159000001#note/debt payment march/internal_reference/A462JE81";
+
+        var result = new StatementParser(Bank.PayTech).Parse(line, Currency.USD);
+
+        var transaction = Assert.Single(result.Succeeded);
+        Assert.Empty(result.Failed);
+        Assert.Equal(156.50m, transaction.TransactionAmount.Amount);
+        Assert.Equal(Currency.USD, transaction.Currency);
+        Assert.Equal("202506159000001", transaction.Reference);
+        Assert.Equal(new DateTime(2025, 6, 15, 0, 0, 0, DateTimeKind.Utc), transaction.Date);
+        Assert.Equal("debt payment march", transaction.Metadata["note"]);
+        Assert.Equal("A462JE81", transaction.Metadata["internal_reference"]);
+    }
 
     [Fact]
     public void Constructor_UnknownBank_ThrowsArgumentOutOfRangeException() =>
@@ -117,7 +130,7 @@ public sealed class StatementParserTests
         var transaction = Assert.Single(result.Succeeded);
 
         Assert.Empty(result.Failed);
-        Assert.Equal(amount, transaction.Amount.Amount);
+        Assert.Equal(amount, transaction.TransactionAmount.Amount);
         Assert.Equal(Currency.CAD, transaction.Currency);
         Assert.Equal($"generated-{normalizedCents}", transaction.Reference);
         Assert.Equal(DateTimeKind.Utc, transaction.Date.Kind);
@@ -144,11 +157,10 @@ public sealed class StatementParserTests
         DateTime date,
         Currency currency)
     {
-        Assert.Equal(amount, transaction.Amount.Amount);
+        Assert.Equal(amount, transaction.TransactionAmount.Amount);
         Assert.Equal(currency, transaction.Currency);
         Assert.Equal(reference, transaction.Reference);
         Assert.Equal(DateTimeKind.Utc, transaction.Date.Kind);
         Assert.Equal(DateTime.SpecifyKind(date, DateTimeKind.Utc), transaction.Date);
     }
-
 }

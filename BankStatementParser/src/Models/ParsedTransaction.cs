@@ -3,10 +3,10 @@ using System.Text.Json;
 namespace BankStatementParser.Models;
 
 public sealed record ParsedTransaction(
-    Money Amount,
+    Money TransactionAmount,
     string Reference,
     DateTime Date,
-    JsonDocument? Metadata = null)
+    Dictionary<string, string>? Metadata = null)
 {
-    public Currency Currency => Amount.Currency;
+    public Currency Currency => TransactionAmount.Currency;
 }

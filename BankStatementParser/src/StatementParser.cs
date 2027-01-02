@@ -3,10 +3,7 @@ using BankStatementParser.Parsers;
 
 namespace BankStatementParser;
 
-/// <summary>
-/// Parses bank statement text into transactions and per-line failures.
-/// </summary>
-public sealed class StatementParser
+public sealed class StatementParser : IStatementParser
 {
     private readonly Bank _bank;
 
@@ -28,8 +25,7 @@ public sealed class StatementParser
         _bank switch
         {
             Bank.Acme => AcmeStatementParser.Parse(statement, currency),
-            Bank.PayTech => throw new NotSupportedException(
-                $"Parsing statements for {_bank} is not supported."),
+            Bank.PayTech => PayTechStatementParser.Parse(statement, currency),
             _ => throw new ArgumentOutOfRangeException(nameof(_bank), _bank, "Unknown bank."),
         };
 }
