@@ -9,8 +9,6 @@ internal static class AcmeStatementParser
     private const string Separator = "//";
     private const string DateFormat = "yyyyMMdd";
 
-    private static readonly NumberFormatInfo AmountFormat =
-        NumberFormatInfo.ReadOnly(new NumberFormatInfo { NumberDecimalSeparator = "," });
 
     internal static TransactionParseResult Parse(string statement, Currency currency)
     {
@@ -58,7 +56,7 @@ internal static class AcmeStatementParser
             return false;
         }
 
-        if (!TryParseAmount(line[..first], out var amount))
+        if (!StatementsParserUtility.TryParseAmount(line[..first], out var amount))
         {
             reason = "Invalid amount";
             return false;
@@ -79,23 +77,6 @@ internal static class AcmeStatementParser
             new Money(amount, currency),
             line[(first + Separator.Length)..last].ToString(),
             date);
-        return true;
-    }
-
-    private static bool TryParseAmount(ReadOnlySpan<char> value, out decimal amount)
-    {
-        amount = 0;
-
-        var comma = value.IndexOf(',');
-
-        if (comma < 1 ||
-            !decimal.TryParse(value, NumberStyles.AllowDecimalPoint, AmountFormat, out amount))
-        {
-            return false;
-        }
-
-        amount = Math.Round(amount, 2, MidpointRounding.AwayFromZero);
-
         return true;
     }
 }
