@@ -9,3 +9,9 @@ Wallet/build.log
 BankSimulator/
 Finova-review.md
 .DS_Store
+
+
+**/BenchmarkDotNet.Artifacts/*
+**/BenchmarkDotNet.Artifacts/results/*
+!**/BenchmarkDotNet.Artifacts/results/
+!**/BenchmarkDotNet.Artifacts/results/StatementParserBenchmarks-report-github.md
